@@ -1,4 +1,4 @@
-# 009_zoo_cpp
+# 009_zoo
 
 面向对象的「动物园」小程序：`zoo` 容器中放若干只 `animal`，可以添加、移除、排序、洗牌，并让动物依次「叫」——播放音效并在控制台输出叫声文字。
 
@@ -29,6 +29,6 @@
 需要 C++20 和 Windows（`windows.h`、`PlaySoundA` 需链接 `winmm`）。请在**本目录**运行（`animal\` 是相对路径）：
 
 ```bash
-g++ -std=c++20 zoo.cpp -o 009_zoo_cpp.exe -lwinmm
-./009_zoo_cpp.exe
+g++ -std=c++20 zoo.cpp -o 009_zoo.exe -lwinmm
+./009_zoo.exe
 ```

@@ -1,4 +1,4 @@
-# 010_safe_array_cpp
+# 010_safe_array
 
 手写容器 `my_vector<T>`（安全动态数组）与 `my_any`（可存放任意类型值的容器）的全功能演示。程序一次性跑完五章：正常用法、组合用法、非正常用法、冷门用法，逐条打印每次操作后的容器状态、抛出的异常文本，以及用 `Tracer` 统计的构造/析构/拷贝/移动次数。
 
@@ -29,6 +29,6 @@
 需要 C++20 与 Windows（使用 `windows.h` 控制台 API）。请在**本目录**运行：
 
 ```bash
-g++ -std=c++20 safe_array.cpp -o 010_safe_array_cpp.exe
-./010_safe_array_cpp.exe
+g++ -std=c++20 safe_array.cpp -o 010_safe_array.exe
+./010_safe_array.exe
 ```
