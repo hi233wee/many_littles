@@ -1,15 +1,61 @@
-# IDE
+# ---- IDE / 编辑器 ----
 .vs/
 .idea/
+.vscode/
+.cache/
+.clangd/
 *.user
+*.suo
+*.sdf
+*.VC.db
+*.VC.opendb
+*.code-workspace
+*.swp
+*~
 
-# 编译产物
+# ---- 构建目录 ----
+/build/
+cmake-build-*/
+/out/
+/x64/
+/x86/
+/Debug/
+/Release/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/compile_commands.json
+/CTestTestfile.cmake
+/Testing/
+
+# ---- 编译产物 / 中间文件 ----
 *.exe
-*.o
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
 *.obj
-*.out
+*.o
+*.lo
+*.exp
 *.pdb
 *.ilk
+*.idb
+*.ipdb
+*.iobj
+*.tlog
+*.log
+*.d
+*.gch
+*.pch
+*.out
+*.dSYM/
+*.stackdump
 
-# 运行时临时文件
+# ---- 运行时 / 系统临时文件 ----
 *.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini
