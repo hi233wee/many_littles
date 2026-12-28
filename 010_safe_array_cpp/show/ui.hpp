@@ -1,0 +1,202 @@
+#pragma once
+
+#include "../../common/type.hpp"
+#include "../../common/console.hpp"
+#include "../../common/tools.hpp"
+#include "../my/my_error.hpp"
+#include "../my/my_vector.hpp"
+#include "../my/my_any.hpp"
+#include "common.hpp"
+
+#include <sstream>
+#include <string>
+
+#include <windows.h>
+
+
+// 这里展示使用
+
+namespace _safe_array_
+{
+
+namespace _show_
+{
+
+// 颜色规范: 标题 / 小节 / 代码 / 结果 / 异常 / 注释
+inline constexpr ui16 C_TITLE = 14;
+inline constexpr ui16 C_SUB   = 11;
+inline constexpr ui16 C_CODE  = 7;
+inline constexpr ui16 C_VAL   = 10;
+inline constexpr ui16 C_ERR   = 12;
+inline constexpr ui16 C_NOTE  = 9;
+
+
+// 右侧填充空格
+inline std::wstring pad(std::wstring s, i32 w)
+{
+    const i32 d = w - _con_::disp_width(s);
+    if (d > 0) { s.append(cast_<size_t>(d), L' '); }
+    return s;
+}
+
+
+// 左右填充空格, 字符串居中
+inline std::wstring center(const std::wstring &s, i32 w)
+{
+    const i32 d = w - _con_::disp_width(s);
+    if (d <= 0) { return s; }
+    return std::wstring(cast_<size_t>(d / 2), L' ') + s
+        + std::wstring(cast_<size_t>(d - d / 2), L' ');
+}
+
+
+// 设置字色
+inline void put_attr(ui16 attr) { SetConsoleTextAttribute(_con_::H_out, attr); }
+
+
+// 在当前光标写一段文字, 不换行
+inline void write(const std::wstring &s)
+{
+    if (s.empty()) { return; }
+
+    DWORD n = 0;
+    if (WriteConsoleW(_con_::H_out, s.data(), cast_<DWORD>(s.size()), &n, nullptr)) { return; }
+    _con_::write_utf8(s);   // 非控制台 (重定向到文件/管道) 时退化为 UTF-8 输出
+}
+
+
+// 换行 + 默认字色
+inline void endl()
+{
+    write(L"\r\n");
+    put_attr(C_CODE);
+}
+
+
+// 宽字符输出
+inline void out(i32 x, ui16 attr, const std::wstring &s)
+{
+    if (x > 0) { put_attr(C_CODE); write(std::wstring(cast_<size_t>(x), L' ')); }
+    put_attr(attr); write(s);
+    endl();
+}
+inline void out(const std::wstring &s) { out(0, C_CODE, s); }
+
+
+// 左列代码 (白) + 右列结果 (绿), 统一 34 列
+inline void out_pair(const std::wstring &code, const std::wstring &val, i32 w = 34)
+{
+    put_attr(C_CODE); write(L"  " + pad(code, w) + L"  ");
+    put_attr(C_VAL);  write(val);
+    endl();
+}
+
+
+// 两列并排, 每列表达式 18 列
+inline void out_cols(const std::wstring &l1, const std::wstring &v1,
+    const std::wstring &l2, const std::wstring &v2)
+{
+    out(2, C_CODE, pad(l1, 18) + pad(v1, 18) + pad(l2, 18) + v2);
+}
+
+
+// 标题框字符行
+inline std::wstring frame(const std::wstring &s)
+{
+    return L"║" + center(s, 58) + L"║";
+}
+
+
+// 框宽 60 列, 标题居中 (C_TITLE)
+inline void title(ci8 *s)
+{
+    out(L"");
+    out(0, C_TITLE, L"╔" + std::wstring(58, L'═') + L"╗");
+    out(0, C_TITLE, frame(to_wide(s)));
+    out(0, C_TITLE, L"╚" + std::wstring(58, L'═') + L"╝");
+}
+
+
+// 小节
+inline void sub(ci8 *s)
+{
+    out(L"");
+    const std::wstring head = L"  ── " + to_wide(s) + L" ";
+    const i32 rest = 58 - _con_::disp_width(head);
+    const std::wstring tail = rest > 2 ? std::wstring(cast_<size_t>(rest), L'─') : L"";
+    out(2, C_SUB, head + tail);
+}
+
+
+// 注释
+inline void note(ci8 *s) { out(2, C_NOTE, L"  " + to_wide(s)); }
+
+
+// 打印 my_vector ( 要求 T 能 << 输出 )
+template<class T>
+inline void show(ci8 *sig, const my_vector<T> &v, ci8 *note_s = "")
+{
+    std::ostringstream o;
+    o << v;
+    std::wstring s = L"  " + pad(to_wide(sig), 34) + L"  " + to_wide(o.str())
+        + L";   n = " + std::to_wstring(v.size()) + L"; cap = " + std::to_wstring(v.capacity());
+    if (note_s && *note_s) { s += L"   " + to_wide(note_s); }
+    out(0, C_VAL, s);
+}
+
+
+// 捕获异常, 打印一行 (演示"非正常使用")
+template<class F>
+inline void err_case(const std::wstring &code, F f, i32 w = 34)
+{
+    put_attr(C_CODE); write(L"  " + pad(code, w) + L"  ");
+    put_attr(C_ERR);
+    try { f(); write(L"(居然没抛异常!)"); }
+    catch (const my_error &e) { write(L"异常: " + err_text(e)); }
+    endl();
+}
+
+
+
+// 只计次数 (非插入操作)
+template<class F>
+inline void count_case(const std::wstring &code, F f, i32 w = 34)
+{
+    Tracer::reset();
+    f();
+    out_pair(code, count_text(), w);
+}
+
+
+// 插入演示: 结果 + 本次次数
+template<class F>
+inline void in_show(ci8 *sig, my_vector<Tracer> &v, F f, ci8 *note_s = "")
+{
+    Tracer::reset();
+    f();
+    show(sig, v, note_s);
+    out_pair(L"  └ 次数", count_text());
+}
+
+
+// 输出 my_any, 返回文本
+inline std::wstring any_text(const my_any &a)
+{
+    if (!a.has_value()) { return L"(空)"; }
+    std::ostringstream o;
+    o << a;
+    return to_wide(o.str());
+}
+
+
+// 初始化
+inline void init()
+{
+    _con_::init_cp(); // UTF-8, 保证中文不乱码
+    _con_::set_console_font();
+    _con_::clear_screen();
+}
+
+}   // namespace _show_
+
+}   // namespace _safe_array_
