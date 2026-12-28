@@ -1,0 +1,15 @@
+# IDE
+.vs/
+.idea/
+*.user
+
+# 编译产物
+*.exe
+*.o
+*.obj
+*.out
+*.pdb
+*.ilk
+
+# 运行时临时文件
+*.tmp

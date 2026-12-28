@@ -1,35 +1,35 @@
 # many_littles
 
-C++ 课程 `level1` 的小练习合集（原 `p09_safe_array_cpp` 已单独拆到 `Header_files` 仓库，这里不包含）。
+C++ 课程 `level1` 的小练习合集。原来的 `p09_safe_array_cpp` 已单独拆到 `Header_files` 仓库，这里不包含。
 
 ## 目录
 
 | 目录 | 内容 |
 |---|---|
-| `common/` | 公共头文件：`type.hpp`（基础类型别名）、`console.hpp`、`tools.hpp`（控制台与输入输出工具） |
-| `p01_running_letter/` | 奔跑的字母（控制台动画） |
-| `p02_is_prime/` | 判断素数 |
-| `p03_all_primes/` | 打印 2–1000 以内的所有素数 |
-| `p04_hanoi/` | 汉诺塔（递归演示） |
-| `p05_maze/` | 迷宫小游戏（基于控制台，方向键操作） |
-| `p06_push_boxes/` | 推箱子小游戏（多关卡，读 `levels/`，成绩存 `data/`） |
-| `p07_linked_list/` | 单向链表 |
-| `p08_warehouse/` | 简单进销存（读写项目目录下的 `stock.warehouse`） |
-| `p10_zoo_cpp/` | zoo（面向对象练习） |
+| `common/` | 公共头文件：`type.hpp`（基础类型别名）、`console.hpp`、`tools.hpp`（Windows 控制台与输入输出工具） |
+| `001_running_letter/` | 奔跑的字母：控制台动画，文字来回弹跳 |
+| `002_is_prime/` | 质数判定（Miller–Rabin，64 位确定性） |
+| `003_all_primes/` | 位图筛求 2–1000 以内所有素数并计时 |
+| `004_hanoi/` | 汉诺塔递归求解，打印全部移动步骤 |
+| `005_maze/` | 迷宫小游戏：随机生成迷宫，方向键/WASD 操作，可调样式与地图大小 |
+| `006_push_boxes/` | 推箱子：多关卡（`levels/`），记录最佳成绩 |
+| `007_linked_list/` | 单向链表：建表、遍历、原地反转、查找值为 5 的节点 |
+| `008_warehouse/` | 简单进销存：查看/搜索、入库、出库、重置，数据存 `stock.warehouse` |
+| `009_zoo_cpp/` | 面向对象的动物园：`zoo`/`animal`，播放音效并输出叫声 |
 
-每个子目录里都有自己的 `README.md`，记录了该题的原始题目和功能要求。
+每个子目录下都有独立的 `README.md`，说明该程序的实现、操作方法和编译方式。
 
 ## 编译运行
 
 - 语言标准：C++20（`g++ -std=c++20`）。
-- 头文件中的相对引用（如 `#include "../common/type.hpp"`）依赖本仓库的目录布局，请保持 `common/` 与各 `pXX_*` 目录同级。
-- 程序使用了 Windows 控制台 API（`windows.h`）：`p01`、`p03`、`p05`、`p06`、`p08`、`p10`，需要在 Windows 下编译运行；其中 `p10_zoo_cpp` 使用了 `PlaySound`，需要额外加 `-lwinmm`。
-- `p06_push_boxes`、`p08_warehouse` 会读写各自目录下的数据文件（`p06` 读 `levels/`、把成绩存到 `data/`；`p08` 读写项目目录下的 `stock.warehouse`），运行时请把工作目录切到对应项目目录。
+- 头文件中的相对引用（如 `#include "../common/type.hpp"`、`#include "../../common/type.hpp"`）依赖当前目录布局，请保持 `common/` 与各项目目录同级。
+- `001`、`003`、`005`、`006`、`008`、`009` 使用 Windows 控制台 API（`windows.h`），需要在 Windows 下编译运行；`009_zoo_cpp` 使用 `PlaySoundA`，需要额外链接 `-lwinmm`。
+- `006_push_boxes`、`008_warehouse`、`009_zoo_cpp` 会按相对路径读写文件（关卡/成绩、`stock.warehouse`、`animal/`），运行时请把工作目录切到对应项目目录。
 
 示例：
 
 ```bash
-cd p01_running_letter
-g++ -std=c++20 running_letter.cpp -o p01_running_letter.exe
-./p01_running_letter.exe
+cd 001_running_letter
+g++ -std=c++20 running_letter.cpp -o 001_running_letter.exe
+./001_running_letter.exe
 ```
